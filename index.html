@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка DPR устройства</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px 24px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+        
+        .dpr-display {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 32px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .dpr-value {
+            font-size: 72px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -2px;
+        }
+        
+        .dpr-label {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            text-align: left;
+        }
+        
+        .info-item {
+            background: #f5f5f7;
+            padding: 16px;
+            border-radius: 12px;
+        }
+        
+        .info-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        
+        .info-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            word-break: break-all;
+        }
+        
+        .category {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 16px;
+        }
+        
+        .category.standard {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .category.retina {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        
+        .category.super-retina {
+            background: #fce4ec;
+            color: #c62828;
+        }
+        
+        .user-agent {
+            margin-top: 24px;
+            padding: 16px;
+            background: #fafafa;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #999;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+        
+        .user-agent-label {
+            font-size: 11px;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Параметры экрана</h1>
+        <p class="subtitle">Информация о вашем устройстве</p>
+        
+        <div class="dpr-display">
+            <div class="dpr-value" id="dpr">—</div>
+            <div class="dpr-label">Device Pixel Ratio</div>
+        </div>
+        
+        <div id="category-container"></div>
+        
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">CSS ширина</div>
+                <div class="info-value" id="css-width">—</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">CSS высота</div>
+                <div class="info-value" id="css-height">—</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Физическая ширина</div>
+                <div class="info-value" id="physical-width">—</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Физическая высота</div>
+                <div class="info-value" id="physical-height">—</div>
+            </div>
+        </div>
+        
+        <div class="user-agent">
+            <div class="user-agent-label">User Agent</div>
+            <div id="user-agent">—</div>
+        </div>
+    </div>
+
+    <script>
+        // Получаем DPR
+        const dpr = window.devicePixelRatio;
+        const dprElement = document.getElementById('dpr');
+        dprElement.textContent = dpr.toFixed(1);
+        
+        // CSS размеры
+        document.getElementById('css-width').textContent = window.innerWidth + ' px';
+        document.getElementById('css-height').textContent = window.innerHeight + ' px';
+        
+        // Физические размеры
+        const physicalWidth = Math.round(window.innerWidth * dpr);
+        const physicalHeight = Math.round(window.innerHeight * dpr);
+        document.getElementById('physical-width').textContent = physicalWidth + ' px';
+        document.getElementById('physical-height').textContent = physicalHeight + ' px';
+        
+        // Категория устройства
+        const categoryContainer = document.getElementById('category-container');
+        let categoryText = '';
+        let categoryClass = '';
+        
+        if (dpr < 1.5) {
+            categoryText = ' Стандартный экран (1x)';
+            categoryClass = 'standard';
+        } else if (dpr < 2.5) {
+            categoryText = ' Retina / HiDPI (2x)';
+            categoryClass = 'retina';
+        } else if (dpr < 3.5) {
+            categoryText = ' Super Retina (3x)';
+            categoryClass = 'super-retina';
+        } else {
+            categoryText = ' Ultra Retina (4x)';
+            categoryClass = 'super-retina';
+        }
+        
+        const categorySpan = document.createElement('span');
+        categorySpan.className = 'category ' + categoryClass;
+        categorySpan.textContent = categoryText;
+        categoryContainer.appendChild(categorySpan);
+        
+        // User Agent
+        document.getElementById('user-agent').textContent = navigator.userAgent;
+        
+        // Выводим всё в консоль (если студент догадается открыть удалённую отладку)
+        console.log('=== Параметры устройства ===');
+        console.log('DPR:', dpr);
+        console.log('CSS размер:', window.innerWidth + '×' + window.innerHeight);
+        console.log('Физический размер:', physicalWidth + '×' + physicalHeight);
+        console.log('User Agent:', navigator.userAgent);
+        
+        // Автообновление при повороте экрана
+        window.addEventListener('resize', () => {
+            location.reload();
+        });
+    </script>
+</body>
+</html>
